@@ -1,11 +1,13 @@
-# Flatpak Manifest
+# The Flathub manifest. .github/workflows/flatpak.yml fills in the @...@
+# values for a stable release and proposes the result to Flathub, replacing the
+# manifest there: change this template, not Flathub's copy.
 app-id: dev.mrquantumoff.mcmodpackmanager
-runtime: org.gnome.Platform
-runtime-version: "51"
-sdk: org.gnome.Sdk
-command: run_quadrant
-rename-icon: logo
-rename-desktop-file: Quadrant.desktop
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: quadrant_next
+rename-desktop-file: quadrant_next.desktop
+rename-icon: quadrant_next
 
 finish-args:
   - --share=ipc
@@ -17,35 +19,31 @@ finish-args:
   - --talk-name=org.freedesktop.secrets
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.kde.StatusNotifierWatcher
+  # The user's cursor theme.
+  - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
 
 modules:
-  - shared-modules/libappindicator/libappindicator-gtk3-12.10.json
   - name: Quadrant
     buildsystem: simple
     sources:
       - type: file
-        url: https://github.com/quadrantmc/quadrant/raw/v26.12.0-stable/dev.mrquantumoff.mcmodpackmanager.metainfo.xml
-        sha256: 5cb1d46d63ff0f366833beddf8b412d6c9a2f3a645fca2b2d0aed55dc59b133e
+        url: https://github.com/quadrantmc/quadrant/raw/v27.1.0-stable/dev.mrquantumoff.mcmodpackmanager.metainfo.xml
+        sha256: "be9ca91cc4bf88c9373c212204c98b2b4ca02066043b64fe3c2b0fee6e3987b9"
       - type: file
-        url: https://github.com/quadrantmc/quadrant/releases/download/v26.12.0-stable/Quadrant_26.12.0-stable_amd64.deb
-        sha256: a631aee596e380cc611402358c1677f96fe3eb4c19580edc24a5a0806d7b8f4c
+        url: https://github.com/quadrantmc/quadrant/releases/download/v27.1.0-stable/Quadrant_27.1.0-stable_amd64.deb
+        sha256: "5bb654e6bcae5ea5a656f2cdf20915195cbf67a59ce5fc3c89a40a972506a099"
         only-arches: [x86_64]
       - type: file
-        url: https://github.com/quadrantmc/quadrant/releases/download/v26.12.0-stable/Quadrant_26.12.0-stable_arm64.deb
-        sha256: 6b8efc2ad37fe999190d68d75b04ed0dbf5528eaca04cb8b9f372f38496fb436
+        url: https://github.com/quadrantmc/quadrant/releases/download/v27.1.0-stable/Quadrant_27.1.0-stable_arm64.deb
+        sha256: "0470018dbf7e7b8abec66ca71dd3c8b933bab704809bf68bda787220c850b7d3"
         only-arches: [aarch64]
-      - type: file
-        path: run_quadrant
-      - type: file
-        url: https://github.com/QuadrantMC/quadrant/raw/refs/heads/next/public/logo.svg
-        sha256: ed2c9b6731b7324355944347d5bc567f1ff9c4a9e2522ed02c4aa6c1181ecba7
-
     build-commands:
       - ar -x *.deb
-      - tar -xf data.tar.gz
-      - install -Dm755 usr/bin/quadrant_next -t /app/bin/
-      - install -Dm755 run_quadrant -t /app/bin/
-      - desktop-file-edit --set-key=Exec --set-value="run_quadrant --noupdater %u" usr/share/applications/Quadrant.desktop
-      - install -Dm644 usr/share/applications/Quadrant.desktop -t /app/share/applications/
-      - install -Dm644 ${FLATPAK_ID}.metainfo.xml -t /app/share/metainfo/
-      - install -Dm644 logo.svg -t /app/share/icons/hicolor/scalable/apps/
+      - tar -xf data.tar.*
+      - install -Dm755 usr/bin/* -t /app/bin
+      # Flathub updates the app. The window's app id is the Flatpak's here.
+      - desktop-file-edit --set-key=Exec --set-value="quadrant_next --noupdater %U" --set-key=StartupWMClass --set-value=${FLATPAK_ID} usr/share/applications/quadrant_next.desktop
+      - install -Dm644 usr/share/applications/quadrant_next.desktop -t /app/share/applications
+      - cp -r usr/share/icons /app/share
+      # The deb's usr/lib/quadrant stays out: the runtime has those libraries.
+      - install -Dm644 ${FLATPAK_ID}.metainfo.xml -t /app/share/metainfo
