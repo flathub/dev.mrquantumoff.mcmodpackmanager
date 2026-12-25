@@ -1,2 +1,0 @@
-#!/bin/sh
-__NV_DISABLE_EXPLICIT_SYNC=1 quadrant_next "$@"
